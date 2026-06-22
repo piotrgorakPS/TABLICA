@@ -11,10 +11,7 @@ const AVAILABLE_LABELS = [
 // !!! TUTAJ WKLEJ LINK, KTÓRY SKOPIOWAŁEŚ Z GOOGLE APPS SCRIPT !!!
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz30_8a8tpFoIag2kfWrYR61NLdjuy3UbVIE0fKQp_mOtIR4xnin4d469ZGUPQEJjVB/exec';
 
-const ADMIN_EMAILS = [
-  'piotrgorak@pavisorte.com',
-  'adrianprzybek@pavisorte.com'
-];
+;
 
 function App() {
   const [currentUserEmail, setCurrentUserEmail] = useState(null);
@@ -94,8 +91,14 @@ function App() {
       if (data.attachments) setAttachments(data.attachments);
       if (data.comments) setComments(data.comments);
       
+      // USTAWIANIE UPRAWNIEŃ ADMINA NA BAZIE ARKUSZA GOOGLE
+      if (data.admins) {
+        const loggedInEmail = localStorage.getItem('kanban_fake_email');
+        const hasAdminProps = data.admins.some(admin => admin.email && admin.email.toLowerCase() === loggedInEmail);
+        setIsAdmin(hasAdminProps);
+      }
+      
       if (data.tasks) {
-        // Arkusz Google zwraca etykiety jako tekst, musimy je spakować z powrotem do tablicy
         const parsedTasks = data.tasks.map(t => {
           let labels = [];
           if (t.labels) {
@@ -114,7 +117,7 @@ function App() {
     if (!loginInput.includes('@')) { alert('Podaj prawidłowy adres e-mail'); return; }
     localStorage.setItem('kanban_fake_email', loginInput.toLowerCase());
     setCurrentUserEmail(loginInput.toLowerCase());
-    setIsAdmin(ADMIN_EMAILS.includes(loginInput.toLowerCase()));
+    // Uprawnienia admina ustawią się same ułamek sekundy później, gdy funkcja fetchData pobierze listę z Arkusza
   };
 
   const handleLogout = () => {
